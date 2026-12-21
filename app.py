@@ -74,3 +74,4 @@ def delete_task(task_id):
     return redirect(url_for("home"))
 if __name__ == "__main__":
     app.run(debug=True)
+    # Testing automatic Jenkins build trigger
