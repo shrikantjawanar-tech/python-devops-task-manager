@@ -1,0 +1,102 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Python Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #263b5e;
+        }
+
+        input {
+            padding: 10px;
+            width: 70%;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        li {
+            padding: 12px;
+            margin: 10px 0;
+            background: #f2f4f8;
+            border-radius: 6px;
+        }
+
+        a {
+            margin-left: 10px;
+            text-decoration: none;
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Task Manager</h1>
+
+    <h2>Add New Task</h2>
+
+    <form action="/add" method="POST">
+        <input
+            type="text"
+            name="task_name"
+            placeholder="Enter your task"
+            required
+        >
+        <button type="submit">Add Task</button>
+    </form>
+
+    <h2>My Tasks</h2>
+
+    {% if tasks %}
+        <ul>
+            {% for task in tasks %}
+                <li>
+                    {{ task.task_name }} - {{ task.status }}
+
+                    {% if task.status != "Completed" %}
+                        <a href="/complete/{{ task.id }}">Complete</a>
+                    {% endif %}
+
+                    <a href="/delete/{{ task.id }}">Delete</a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No tasks available yet!</p>
+    {% endif %}
+
+</div>
+
+</body>
+</html>
+```
