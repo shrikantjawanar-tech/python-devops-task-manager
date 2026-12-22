@@ -37,7 +37,21 @@ pipeline {
                 ]) {
                     bat '''
                         @echo off
-                        ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes -i "%SSH_KEY%" %SSH_USER%@13.204.252.29 "whoami"
+
+                        echo Fixing SSH key permissions...
+
+                        icacls "%SSH_KEY%" /grant:r "%USERDOMAIN%\\%USERNAME%:(F)"
+                        if errorlevel 1 exit /b 1
+
+                        icacls "%SSH_KEY%" /inheritance:r
+                        if errorlevel 1 exit /b 1
+
+                        icacls "%SSH_KEY%" /remove:g "*S-1-5-32-545"
+                        if errorlevel 1 exit /b 1
+
+                        echo Testing AWS EC2 connection...
+
+                        ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -i "%SSH_KEY%" %SSH_USER%@13.204.252.29 "whoami"
                     '''
                 }
             }
