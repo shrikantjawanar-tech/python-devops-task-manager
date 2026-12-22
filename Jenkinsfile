@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout()
+    }
+
     stages {
         stage('Checkout Code') {
             steps {
@@ -35,23 +39,32 @@ pipeline {
                         usernameVariable: 'SSH_USER'
                     )
                 ]) {
-                    bat '''
-                        @echo off
+                    powershell '''
+                        $ErrorActionPreference = "Stop"
 
-                        echo Fixing SSH key permissions...
+                        Write-Host "Identifying Jenkins service account..."
 
-                        icacls "%SSH_KEY%" /grant:r "%USERDOMAIN%\\%USERNAME%:(F)"
-                        if errorlevel 1 exit /b 1
+                        $identity = [System.Security.Principal.WindowsIdentity]::GetCurrent()
+                        $sid = $identity.User.Value
 
-                        icacls "%SSH_KEY%" /inheritance:r
-                        if errorlevel 1 exit /b 1
+                        Write-Host "Running as: $($identity.Name)"
 
-                        icacls "%SSH_KEY%" /remove:g "*S-1-5-32-545"
-                        if errorlevel 1 exit /b 1
+                        Write-Host "Fixing SSH key permissions..."
 
-                        echo Testing AWS EC2 connection...
+                        icacls.exe "$env:SSH_KEY" /grant:r "*${sid}:(F)"
+                        if ($LASTEXITCODE -ne 0) { exit 1 }
 
-                        ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -i "%SSH_KEY%" %SSH_USER%@13.204.252.29 "whoami"
+                        icacls.exe "$env:SSH_KEY" /inheritance:r
+                        if ($LASTEXITCODE -ne 0) { exit 1 }
+
+                        icacls.exe "$env:SSH_KEY" /remove:g "*S-1-5-32-545"
+                        if ($LASTEXITCODE -ne 0) { exit 1 }
+
+                        Write-Host "Testing AWS EC2 connection..."
+
+                        ssh.exe -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -i "$env:SSH_KEY" "$($env:SSH_USER)@13.204.252.29" "whoami"
+
+                        exit $LASTEXITCODE
                     '''
                 }
             }
